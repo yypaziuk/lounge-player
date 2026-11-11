@@ -2229,7 +2229,13 @@ function renderLangDrop() {
       reconnecting: t('reconnecting_'), offline: t('noSignal'), error: t('noSignal')
     })[state] || state;
   }
+  // На https-сторінці http-потік блокується (mixed content), але багато станцій radio-browser
+  // віддають той самий потік і через https — тож http:// → https:// (як secureUrl у pro.html)
+  function secureUrl(u) {
+    return (location.protocol === 'https:' && /^http:\/\//i.test(u)) ? 'https://' + u.slice(7) : u;
+  }
   function buildUrl(u) {
+    u = secureUrl(u);
     const sep = u.includes('?') ? '&' : '?';
     return u + sep + '_=' + Date.now();
   }
