@@ -23,7 +23,6 @@
 | Station artwork | — | ✓ |
 | Crossfade · sleep fade-out | — | ✓ |
 | Full backup &amp; restore | basic (stations) | **everything (profiles, themes, settings)** |
-| Android APK · Windows desktop | — | ✓ |
 
 👉 **Open the full app:** [lounge-player.pro](https://lounge-player.pro) — every feature, free, synced across your devices.
 
@@ -61,11 +60,10 @@
 - Mixed-content guard — warns when an `http://` stream is blocked on an `https://` page
 - Watchdog timer detects silent stalls
 - Cache-busting on every reconnect
-- Wake Lock — screen stays on while playing
 
 ### 💎 Full-version extras
 - **3 Profiles** — Work / Evening / Weekend, each with its own stations + theme
-- **Cloud sync** — stations, profiles, themes and settings follow you across web, Android and desktop
+- **Cloud sync** — stations, profiles, themes and settings follow you across your devices
 - **11 extra themes**, **mood presets**, the full **17-effect atmosphere panel** (incl. god rays, parallax depth, liquid mesh, drifting fog, equalizer) and **vinyl-crackle ambient**
 - **9 Curated collections** with one-tap add (each a unique, hand-checked set) and a **Station of the week** — curated picks served from the cloud, refreshed without app updates
 - **Station groups** — tag stations into your own groups, filter and collapse them, manage groups in one place
@@ -76,7 +74,6 @@
 - **Crossfade** between stations and **gradual fade-out** as the sleep timer ends
 - **Full backup & restore** — export *everything* (stations, profiles, themes, all settings) to a single JSON file and restore it on any device
 - **Service worker** for offline/PWA support
-- **Android APK** (Capacitor) and **Windows desktop** (Electron — single-instance tray app + global media keys)
 
 ### 🌍 Multilingual
 - 🇺🇦 Українська · 🇬🇧 English · 🇩🇪 Deutsch · 🇫🇷 Français · 🇪🇸 Español · 🇮🇹 Italiano · 🇧🇷 Português · 🇵🇱 Polski · 🇹🇷 Türkçe · 🇯🇵 日本語 · 🇨🇳 中文
@@ -132,7 +129,6 @@ Single self-contained HTML file. No frameworks, no build step, no npm.
 - **i18n** — pure JS translation table, 11 languages
 - **Storage** — `localStorage` with in-memory fallback
 - **Metadata** — SomaFM API + Icecast `status-json.xsl` polling
-- **Desktop/mobile builds** — same `pro.html` wrapped via Electron (Windows) and Capacitor (Android)
 
 ---
 
