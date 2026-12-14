@@ -1349,6 +1349,10 @@ body[data-skin="bento"] main.ui .pill-btn:not(.pill-btn-primary):hover { backgro
 /* вузька колонка тізера (Glass — 380px; Bento між 861 і 1240px) — список в одну колонку */
 main.ui .pro-teaser { container-type: inline-size; }
 @container (max-width: 300px) { main.ui .pro-feats { grid-template-columns: 1fr; gap: .4rem; } }
+
+/* зони натискання таймера сну (повний клік-тест 14.12: були 18px і 14px) */
+main.ui #sleep-options button { padding-block: 8px; margin-block: -8px; }
+main.ui .sleep-cancel { width: 28px; height: 28px; display: inline-grid; place-items: center; margin: -6px -4px -6px 0; }
 </style>
 </head>
 <body data-state="idle">
