@@ -1353,6 +1353,13 @@ main.ui .pro-teaser { container-type: inline-size; }
 /* зони натискання таймера сну (повний клік-тест 14.12: були 18px і 14px) */
 main.ui #sleep-options button { padding-block: 8px; margin-block: -8px; }
 main.ui .sleep-cancel { width: 28px; height: 28px; display: inline-grid; place-items: center; margin: -6px -4px -6px 0; }
+
+/* тост з дією («Скасувати») — як у повній версії */
+#toast.has-action { pointer-events: auto; display: inline-flex; align-items: center; gap: 12px; padding-right: 6px; }
+#toast .toast-action { border: 0; cursor: pointer; font: inherit; font-weight: 700; padding: 6px 12px; border-radius: 999px; background: rgba(127,127,127,0.22); color: inherit; }
+#toast .toast-action:hover { background: rgba(127,127,127,0.36); }
+body[data-skin="glass"] #toast { background: rgba(255,255,255,0.92); color: #111; border-color: transparent; }
+body[data-skin="bento"] #toast { background: var(--ink); color: var(--paper); border-color: transparent; }
 </style>
 </head>
 <body data-state="idle">
@@ -1633,7 +1640,7 @@ const I18N = {
     kbPlay:'Грати / Пауза', kbPrevNext:'Попередня / Наступна',
     kbVol:'Гучніше / Тихіше', kbMute:'Беззвучно',
     kbSearch:'Пошук станції', kbFocus:'Фокус-режим',
-    kbTheme:'Наступна тема', kbHelp:'Цей екран', kbSkin:'Змінити дизайн: Glass / Bento', skMode:'Світла / темна',
+    kbTheme:'Наступна тема', kbHelp:'Цей екран', stationDelConfirm:n=>`Видалити станцію «${n}»?`, stationDeleted:n=>`«${n}» видалено`, undo:'Скасувати', kbSkin:'Змінити дизайн: Glass / Bento', skMode:'Світла / темна',
     tips:'Поради',
     tipsText:'Відкривайте локально — станції зберігаються. ↓ ↑ — експорт/імпорт. Тягніть рядки для зміни порядку. На HTTPS — встановіть як додаток.',
     atmosphere:'Атмосфера', autoTime:'Авто за часом доби',
@@ -1673,7 +1680,7 @@ const I18N = {
     kbPlay:'Play / Pause', kbPrevNext:'Previous / Next',
     kbVol:'Volume up / down', kbMute:'Mute',
     kbSearch:'Search station', kbFocus:'Focus mode',
-    kbTheme:'Next theme', kbHelp:'This screen', kbSkin:'Switch design: Glass / Bento', skMode:'Light / dark',
+    kbTheme:'Next theme', kbHelp:'This screen', stationDelConfirm:n=>`Delete station "${n}"?`, stationDeleted:n=>`"${n}" deleted`, undo:'Undo', kbSkin:'Switch design: Glass / Bento', skMode:'Light / dark',
     tips:'Tips',
     tipsText:'Open locally — stations saved between sessions. ↓ ↑ — export/import. Drag to reorder. On HTTPS, install as app.',
     atmosphere:'Atmosphere', autoTime:'Auto by time of day',
@@ -1713,7 +1720,7 @@ const I18N = {
     kbPlay:'Abspielen / Pause', kbPrevNext:'Vorheriger / Nächster',
     kbVol:'Lauter / Leiser', kbMute:'Stumm',
     kbSearch:'Sender suchen', kbFocus:'Fokus-Modus',
-    kbTheme:'Nächstes Theme', kbHelp:'Dieser Bildschirm', kbSkin:'Design wechseln: Glass / Bento', skMode:'Hell / dunkel',
+    kbTheme:'Nächstes Theme', kbHelp:'Dieser Bildschirm', stationDelConfirm:n=>`Sender „${n}“ löschen?`, stationDeleted:n=>`„${n}“ gelöscht`, undo:'Rückgängig', kbSkin:'Design wechseln: Glass / Bento', skMode:'Hell / dunkel',
     tips:'Tipps',
     tipsText:'Lokal öffnen — Sender gespeichert. ↓ ↑ — Export/Import. Ziehen zum Sortieren. Auf HTTPS als App.',
     atmosphere:'Atmosphäre', autoTime:'Auto nach Uhrzeit',
@@ -1753,7 +1760,7 @@ const I18N = {
     kbPlay:'Lecture / Pause', kbPrevNext:'Précédent / Suivant',
     kbVol:'Volume + / -', kbMute:'Muet',
     kbSearch:'Chercher une station', kbFocus:'Mode focus',
-    kbTheme:'Thème suivant', kbHelp:'Cet écran', kbSkin:'Changer de design : Glass / Bento', skMode:'Clair / sombre',
+    kbTheme:'Thème suivant', kbHelp:'Cet écran', stationDelConfirm:n=>`Supprimer la station « ${n} » ?`, stationDeleted:n=>`« ${n} » supprimée`, undo:'Annuler', kbSkin:'Changer de design : Glass / Bento', skMode:'Clair / sombre',
     tips:'Conseils',
     tipsText:"Ouvrez localement — stations sauvegardées. ↓ ↑ — export/import. Glissez pour réordonner. Sur HTTPS, installez comme app.",
     atmosphere:'Atmosphère', autoTime:"Auto selon l'heure",
@@ -1793,7 +1800,7 @@ const I18N = {
     kbPlay:'Reproducir / Pausa', kbPrevNext:'Anterior / Siguiente',
     kbVol:'Volumen + / -', kbMute:'Silencio',
     kbSearch:'Buscar emisora', kbFocus:'Modo enfoque',
-    kbTheme:'Siguiente tema', kbHelp:'Esta pantalla', kbSkin:'Cambiar diseño: Glass / Bento', skMode:'Claro / oscuro',
+    kbTheme:'Siguiente tema', kbHelp:'Esta pantalla', stationDelConfirm:n=>`¿Eliminar la emisora "${n}"?`, stationDeleted:n=>`"${n}" eliminada`, undo:'Deshacer', kbSkin:'Cambiar diseño: Glass / Bento', skMode:'Claro / oscuro',
     tips:'Consejos',
     tipsText:'Abre localmente — emisoras guardadas. ↓ ↑ — exportar/importar. Arrastra para reordenar. En HTTPS, instala como app.',
     atmosphere:'Atmósfera', autoTime:'Auto por hora del día',
@@ -1833,7 +1840,7 @@ const I18N = {
     kbPlay:'Odtwarzaj / Pauza', kbPrevNext:'Poprzedni / Następny',
     kbVol:'Głośniej / Ciszej', kbMute:'Wycisz',
     kbSearch:'Szukaj stacji', kbFocus:'Tryb skupienia',
-    kbTheme:'Następny motyw', kbHelp:'Ten ekran', kbSkin:'Zmień wygląd: Glass / Bento', skMode:'Jasny / ciemny',
+    kbTheme:'Następny motyw', kbHelp:'Ten ekran', stationDelConfirm:n=>`Usunąć stację „${n}”?`, stationDeleted:n=>`Usunięto „${n}”`, undo:'Cofnij', kbSkin:'Zmień wygląd: Glass / Bento', skMode:'Jasny / ciemny',
     tips:'Wskazówki',
     tipsText:'Otwieraj lokalnie — stacje zapisane. ↓ ↑ — eksport/import. Przeciągnij aby zmienić kolejność. Na HTTPS zainstaluj jako app.',
     atmosphere:'Atmosfera', autoTime:'Auto według pory dnia',
@@ -1865,7 +1872,7 @@ const I18N = {
     fileErr:'Errore nella lettura del file', focusHint:'F · Esc · clic — esci',
     shortcutsTitle:'Scorciatoie da tastiera', kbPlay:'Riproduci / Pausa', kbPrevNext:'Precedente / Successiva',
     kbVol:'Volume su / giù', kbMute:'Muto', kbSearch:'Cerca stazione', kbFocus:'Modalità Focus',
-    kbTheme:'Tema successivo', kbHelp:'Questa schermata', kbSkin:'Cambia design: Glass / Bento', skMode:'Chiaro / scuro', tips:'Consigli',
+    kbTheme:'Tema successivo', kbHelp:'Questa schermata', stationDelConfirm:n=>`Eliminare la stazione "${n}"?`, stationDeleted:n=>`"${n}" eliminata`, undo:'Annulla', kbSkin:'Cambia design: Glass / Bento', skMode:'Chiaro / scuro', tips:'Consigli',
     tipsText:'Apri in locale — le stazioni restano salvate. ↓ ↑ — esporta/importa. Trascina le righe per riordinare. Su HTTPS — installa come app.',
     atmosphere:'Atmosfera', autoTime:'Auto in base all\'ora', themeChanges:'il tema cambia con l\'ora',
     nowIs:(n,s)=>`ora: ${n.toLowerCase()} · ${s}`, installApp:'↗ Installa come app', language:'Lingua',
@@ -1897,7 +1904,7 @@ const I18N = {
     imported:n=>`${n} estação(ões) importada(s)`, noNew:'Nenhuma estação nova encontrada',
     fileErr:'Erro ao ler o arquivo', focusHint:'F · Esc · clique — sair', shortcutsTitle:'Atalhos de teclado',
     kbPlay:'Tocar / Pausar', kbPrevNext:'Anterior / Próxima', kbVol:'Volume + / −', kbMute:'Mudo',
-    kbSearch:'Buscar estação', kbFocus:'Modo Foco', kbTheme:'Próximo tema', kbHelp:'Esta tela', kbSkin:'Mudar design: Glass / Bento', skMode:'Claro / escuro', tips:'Dicas',
+    kbSearch:'Buscar estação', kbFocus:'Modo Foco', kbTheme:'Próximo tema', kbHelp:'Esta tela', stationDelConfirm:n=>`Excluir a estação "${n}"?`, stationDeleted:n=>`"${n}" excluída`, undo:'Desfazer', kbSkin:'Mudar design: Glass / Bento', skMode:'Claro / escuro', tips:'Dicas',
     tipsText:'Abra localmente — as estações ficam salvas. ↓ ↑ — exportar/importar. Arraste as linhas para reordenar. Em HTTPS — instale como app.',
     atmosphere:'Atmosfera', autoTime:'Automático pela hora do dia', themeChanges:'o tema muda com a hora',
     nowIs:(n,s)=>`agora: ${n.toLowerCase()} · ${s}`, installApp:'↗ Instalar como app', language:'Idioma',
@@ -1928,7 +1935,7 @@ const I18N = {
     imported:n=>`${n} istasyon içe aktarıldı`, noNew:'Yeni istasyon bulunamadı',
     fileErr:'Dosya okunurken hata', focusHint:'F · Esc · tıkla — çık', shortcutsTitle:'Klavye kısayolları',
     kbPlay:'Oynat / Duraklat', kbPrevNext:'Önceki / Sonraki', kbVol:'Ses aç / kıs', kbMute:'Sessiz',
-    kbSearch:'İstasyon ara', kbFocus:'Odak modu', kbTheme:'Sonraki tema', kbHelp:'Bu ekran', kbSkin:'Tasarımı değiştir: Glass / Bento', skMode:'Açık / koyu', tips:'İpuçları',
+    kbSearch:'İstasyon ara', kbFocus:'Odak modu', kbTheme:'Sonraki tema', kbHelp:'Bu ekran', stationDelConfirm:n=>`"${n}" istasyonu silinsin mi?`, stationDeleted:n=>`"${n}" silindi`, undo:'Geri al', kbSkin:'Tasarımı değiştir: Glass / Bento', skMode:'Açık / koyu', tips:'İpuçları',
     tipsText:'Yerel olarak açın — istasyonlar kaydedilir. ↓ ↑ — dışa/içe aktarma. Sıralamak için satırları sürükleyin. HTTPS üzerinde — uygulama olarak kurun.',
     atmosphere:'Atmosfer', autoTime:'Günün saatine göre otomatik', themeChanges:'tema saate göre değişir',
     nowIs:(n,s)=>`şimdi: ${n.toLowerCase()} · ${s}`, installApp:'↗ Uygulama olarak kur', language:'Dil',
@@ -1954,7 +1961,7 @@ const I18N = {
     exportTitle:'エクスポート', importTitle:'インポート', noExport:'エクスポートする局がありません', exported:n=>`${n}局をエクスポートしました`,
     imported:n=>`${n} 局をインポートしました`, noNew:'新しいステーションは見つかりません', fileErr:'ファイルの読み込みエラー',
     focusHint:'F · Esc · クリック — 終了', shortcutsTitle:'キーボードショートカット', kbPlay:'再生 / 一時停止', kbPrevNext:'前へ / 次へ',
-    kbVol:'音量 上 / 下', kbMute:'ミュート', kbSearch:'ステーション検索', kbFocus:'フォーカスモード', kbTheme:'次のテーマ', kbHelp:'この画面', kbSkin:'デザイン切替: Glass / Bento', skMode:'ライト / ダーク',
+    kbVol:'音量 上 / 下', kbMute:'ミュート', kbSearch:'ステーション検索', kbFocus:'フォーカスモード', kbTheme:'次のテーマ', kbHelp:'この画面', stationDelConfirm:n=>`ステーション「${n}」を削除しますか？`, stationDeleted:n=>`「${n}」を削除しました`, undo:'元に戻す', kbSkin:'デザイン切替: Glass / Bento', skMode:'ライト / ダーク',
     tips:'ヒント', tipsText:'ローカルで開いても局は保存されます。↓ ↑ — エクスポート/インポート。行をドラッグして並べ替え。HTTPSではアプリとしてインストールできます。',
     atmosphere:'アトモスフィア', autoTime:'時間帯で自動', themeChanges:'テーマは時間で変化',
     nowIs:(n,s)=>`再生中: ${n.toLowerCase()} · ${s}`, installApp:'↗ アプリとしてインストール', language:'言語',
@@ -1975,7 +1982,7 @@ const I18N = {
     exportTitle:'导出', importTitle:'导入', noExport:'没有可导出的电台', exported:n=>`已导出 ${n} 个电台`,
     imported:n=>`已导入 ${n} 个电台`, noNew:'未找到新电台', fileErr:'读取文件出错', focusHint:'F · Esc · 点击 — 退出',
     shortcutsTitle:'键盘快捷键', kbPlay:'播放 / 暂停', kbPrevNext:'上一个 / 下一个', kbVol:'音量 加 / 减', kbMute:'静音',
-    kbSearch:'搜索电台', kbFocus:'专注模式', kbTheme:'下一个主题', kbHelp:'此界面', kbSkin:'切换设计：Glass / Bento', skMode:'浅色 / 深色', tips:'提示',
+    kbSearch:'搜索电台', kbFocus:'专注模式', kbTheme:'下一个主题', kbHelp:'此界面', stationDelConfirm:n=>`删除电台「${n}」？`, stationDeleted:n=>`已删除「${n}」`, undo:'撤销', kbSkin:'切换设计：Glass / Bento', skMode:'浅色 / 深色', tips:'提示',
     tipsText:'本地打开也会保存电台。↓ ↑ — 导出/导入。拖动行可调整顺序。在 HTTPS 上可安装为应用。', atmosphere:'氛围', autoTime:'按时段自动',
     themeChanges:'主题随时间变化', nowIs:(n,s)=>`正在播放: ${n.toLowerCase()} · ${s}`, installApp:'↗ 安装为应用',
     language:'语言', deleteStation:'删除', proKicker:'LOUNGE · 完整版', proTitle:'完整版 — 免费', proLede:'包含 Free 的全部功能 — 另有四季、更多主题和生动的氛围效果。',
@@ -2525,13 +2532,25 @@ function renderLangDrop() {
     save(); render();
     return st;
   }
+  // Видалення станції: підтвердження + «Скасувати» в тості (14.12, як у повній версії)
   function removeStation(id) {
+    const idx = stations.findIndex(s => s.id === id);
+    if (idx < 0) return;
+    const st = stations[idx];
+    if (!confirm(t('stationDelConfirm', st.name))) return;
+    const wasActive = id === activeId;
     stations = stations.filter(s => s.id !== id);
-    if (id === activeId) {
+    if (wasActive) {
       activeId = stations[0]?.id ?? null;
       if (userWantsPlay) pause();
     }
     save(); render();
+    showToast(t('stationDeleted', st.name), 7000, { label: t('undo'), onClick: () => {
+      if (stations.some(s => s.id === st.id || s.url === st.url)) return;
+      stations.splice(Math.min(idx, stations.length), 0, st);
+      if (wasActive) activeId = st.id;
+      save(); render();
+    } });
   }
 
   // ───────── audio events ─────────
@@ -3040,11 +3059,22 @@ function renderLangDrop() {
 
   // ───────── toast ─────────
   let toastTimer = null;
-  function showToast(msg, ms = 2800) {
+  // action = { label, onClick } — кнопка в тості («Скасувати»); порт із pro.html
+  function showToast(msg, ms = 2800, action = null) {
     toastEl.textContent = msg;
+    toastEl.classList.toggle('has-action', !!action);
+    if (action) {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'toast-action'; b.textContent = action.label;
+      b.addEventListener('click', () => {
+        clearTimeout(toastTimer); toastEl.style.opacity = '0'; toastEl.classList.remove('has-action');
+        b.remove(); action.onClick();
+      }, { once: true });
+      toastEl.appendChild(b);
+    }
     toastEl.style.opacity = '1';
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => { toastEl.style.opacity = '0'; }, ms);
+    toastTimer = setTimeout(() => { toastEl.style.opacity = '0'; toastEl.classList.remove('has-action'); }, ms);
   }
 
   // ───────── export / import ─────────
