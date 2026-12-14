@@ -1353,6 +1353,7 @@ main.ui .pro-teaser { container-type: inline-size; }
 /* зони натискання таймера сну (повний клік-тест 14.12: були 18px і 14px) */
 main.ui #sleep-options button { padding-block: 8px; margin-block: -8px; }
 main.ui .sleep-cancel { width: 28px; height: 28px; display: inline-grid; place-items: center; margin: -6px -4px -6px 0; }
+main.ui .sleep-cancel[hidden] { display: none; }   /* display вище перебивав [hidden] — хрестик було видно без таймера */
 
 /* тост з дією («Скасувати») — як у повній версії */
 #toast.has-action { pointer-events: auto; display: inline-flex; align-items: center; gap: 12px; padding-right: 6px; }
@@ -1360,6 +1361,9 @@ main.ui .sleep-cancel { width: 28px; height: 28px; display: inline-grid; place-i
 #toast .toast-action:hover { background: rgba(127,127,127,0.36); }
 body[data-skin="glass"] #toast { background: rgba(255,255,255,0.92); color: #111; border-color: transparent; }
 body[data-skin="bento"] #toast { background: var(--ink); color: var(--paper); border-color: transparent; }
+
+/* запобіжник: стилі оболонок задають display кнопкам — атрибут hidden мусить перемагати завжди */
+main.ui [hidden] { display: none !important; }
 </style>
 </head>
 <body data-state="idle">
