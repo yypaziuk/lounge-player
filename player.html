@@ -32,7 +32,7 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='50' fill='%230c0a0c'/><circle cx='50' cy='50' r='32' fill='%23c66a3e'/><circle cx='50' cy='50' r='26' fill='%230c0a0c'/><circle cx='50' cy='50' r='20' fill='%23c66a3e'/><circle cx='50' cy='50' r='5' fill='%23050405'/></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;1,9..144,300;1,9..144,400;1,9..144,500&family=Manrope:wght@300;400;500;600&family=JetBrains+Mono:wght@400&display=swap" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;1,9..144,300;1,9..144,400;1,9..144,500&family=Manrope:wght@300;400;500;600&family=Inter+Tight:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400&display=swap" />
 
 <style>
 :root {
@@ -1155,30 +1155,242 @@ body.in-focus main { visibility: hidden; }
   backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
   white-space: nowrap; max-width: 90vw;
 }
+
+/* ═══════════════════════════════════════════════════════════════════════════════════
+   ОБОЛОНКИ Glass ⇄ Bento (з 14.12.2026) — той самий дизайн, що й у повній версії
+   (redesign/05-full). Одна розмітка main.ui на дві оболонки; усі id для JS ті самі.
+   Glass — скляна сцена + бічна колонка на атмосфері кольорів теми (.blobs);
+   Bento — світлий/темний «папір» і плитки, атмосфера живе в головній плитці.
+   Кольори теми: --a --b --c --bg (SKIN_PAL у JS, applyTheme).
+   ═══════════════════════════════════════════════════════════════════════════════════ */
+body { --a:#34e0a1; --b:#3a6bff; --c:#b14bff; --bg:#050a14; }
+.ic { width: 1.15em; height: 1.15em; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.blobs { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; display: none; }
+.blobs i { position: absolute; width: 60vmax; height: 60vmax; border-radius: 50%; filter: blur(80px); opacity: .85; }
+.blobs .b1 { background: var(--a); left: -18vmax; top: -22vmax; }
+.blobs .b2 { background: var(--b); right: -20vmax; top: -10vmax; opacity: .75; }
+.blobs .b3 { background: var(--c); left: 20vmax; bottom: -32vmax; opacity: .7; }
+body[data-skin] .bg-layer { display: none; }
+body[data-skin] .turntable .arm { display: none; }
+
+main.ui { width: min(1280px, 100%); margin: 0 auto; padding: clamp(14px, 2.4vw, 28px) clamp(14px, 2.6vw, 40px) 28px; min-height: 100dvh; }
+main.ui .topbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0; }
+main.ui .ui-brand { font-family: 'Instrument Serif', 'Fraunces', Georgia, serif; font-size: 28px; letter-spacing: -0.01em; white-space: nowrap; }
+main.ui .ui-brand em { font-style: italic; }
+main.ui .topbar-right { display: flex; align-items: center; gap: 8px; }
+main.ui .icon-btn { width: 42px; height: 42px; border-radius: 999px; font: 600 13px 'Inter Tight', Manrope, sans-serif; font-style: normal; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+main.ui .icon-btn .ic { width: 18px; height: 18px; }
+main.ui .ui-skin-btn { width: auto; padding: 0 16px; }
+.ui-mode-btn { display: none !important; }
+body[data-skin="bento"] .ui-mode-btn { display: inline-flex !important; }
+body[data-mode="light"] .ui-mode-btn .ic-sun, body[data-mode="dark"] .ui-mode-btn .ic-moon { display: none; }
+main.ui #lang-btn svg { width: 20px; height: 14px; border-radius: 3px; }
+
+/* сцена */
+main.ui .ui-stage { position: relative; display: flex; flex-direction: column; justify-content: flex-end; gap: 14px; min-height: 540px; padding: clamp(20px, 3vw, 36px); border-radius: 30px; overflow: hidden; }
+main.ui .ui-stage .turntable { position: absolute; margin: 0; width: min(42%, 46vh, 380px); right: clamp(20px, 5%, 60px); top: clamp(20px, 8%, 70px); z-index: 0; }
+main.ui .now-strip { justify-content: flex-start; margin: 0; position: relative; z-index: 1; font: 700 11px 'Inter Tight', Manrope, sans-serif; letter-spacing: .22em; }
+main.ui .station-display { text-align: left; margin: 0; position: relative; z-index: 1; max-width: 62%; min-height: 0; }
+main.ui .station-display h1 { font-family: 'Instrument Serif', 'Fraunces', Georgia, serif; font-weight: 400; font-size: clamp(44px, 6.4vw, 84px); line-height: .95; letter-spacing: -0.02em; margin-bottom: 10px; }
+main.ui .station-display h1 em { font-style: italic; color: var(--amber); }
+main.ui .now-playing, main.ui .tagline { font-size: 14px; }
+main.ui .controls { display: flex; align-items: center; gap: 12px; margin: 6px 0 0; justify-content: flex-start; position: relative; z-index: 1; flex-wrap: wrap; }
+main.ui .ui-round { width: 54px; height: 54px; }
+main.ui .ui-round .ic { width: 20px; height: 20px; }
+main.ui .play-btn { width: 72px; height: 72px; }
+main.ui .vol { margin-left: auto; }
+main.ui .sleep-bar { justify-content: flex-start; margin: 0; position: relative; z-index: 1; align-self: flex-start; border-radius: 999px; padding: 6px 8px 6px 16px; flex-wrap: wrap; }
+main.ui .sleep-cancel .ic { width: 14px; height: 14px; }
+main.ui .ui-side { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+main.ui .stations { margin: 0; padding: 20px; border-radius: 30px; }
+main.ui .pro-teaser { margin: 0; max-width: none; border-radius: 26px; }
+main.ui .ui-foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
+main.ui .meta { margin: 0; }
+main.ui .install-bar { margin: 0; }
+main.ui .icon-label-btn .ic { width: 16px; height: 16px; }
+main.ui .station-del .ic, main.ui .panel-close .ic { width: 16px; height: 16px; }
+main.ui .station-del { font-family: inherit; }
+
+@media (min-width: 861px) {
+  main.ui { display: grid; grid-template-columns: minmax(0, 1fr) 380px; grid-template-rows: auto minmax(0, 1fr) auto; gap: 18px; }
+  main.ui .topbar, main.ui .ui-foot { grid-column: 1 / -1; }
+  main.ui .ui-stage { grid-column: 1; grid-row: 2; }
+  main.ui .ui-side { grid-column: 2; grid-row: 2; }
+}
+@media (max-width: 860px) {
+  main.ui { display: flex; flex-direction: column; gap: 14px; }
+  main.ui .ui-stage { min-height: 0; padding-top: min(58vw, 330px); }
+  main.ui .ui-stage .turntable { width: min(56vw, 300px); top: 18px; right: 18px; }
+  main.ui .station-display { max-width: 100%; }
+  main.ui .vol { margin-left: 0; }
+}
+@media (max-width: 470px) {
+  main.ui .topbar-right { gap: 3px; }
+  main.ui .icon-btn { width: 34px; height: 34px; }
+  main.ui .icon-btn .ic { width: 16px; height: 16px; }
+  main.ui .ui-skin-name { display: none; }
+  main.ui .ui-skin-btn { width: 34px; padding: 0; }
+  main.ui .ui-brand { font-size: 21px; }
+  main.ui .ui-round { width: 46px; height: 46px; }
+  main.ui .play-btn { width: 62px; height: 62px; }
+}
+
+/* ═════════════ GLASS ═════════════ */
+body[data-skin="glass"] { background: var(--bg); font-family: 'Inter Tight', 'Manrope', system-ui, sans-serif; }
+body[data-skin="glass"] .blobs { display: block; }
+body[data-skin="glass"] :is(.ui-stage, .ui-side .stations, .ui-side .pro-teaser) {
+  background: linear-gradient(160deg, rgba(255,255,255,0.15), rgba(255,255,255,0.05));
+  border: 1px solid rgba(255,255,255,0.2);
+  backdrop-filter: blur(30px) saturate(160%); -webkit-backdrop-filter: blur(30px) saturate(160%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.25), 0 30px 80px rgba(0,0,0,0.25);
+}
+body[data-skin="glass"] main.ui .icon-btn { background: rgba(255,255,255,0.12); border-color: rgba(255,255,255,0.22); color: #fff; backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
+body[data-skin="glass"] main.ui .play-btn { background: #fff; color: #111; }
+body[data-skin="glass"] main.ui .sleep-bar { background: rgba(0,0,0,0.18); border: 1px solid rgba(255,255,255,0.16); }
+@media (min-width: 861px) {
+  body[data-skin="glass"] main.ui { height: 100dvh; min-height: 620px; }
+  body[data-skin="glass"] main.ui .ui-side { overflow: auto; scrollbar-width: thin; }
+  body[data-skin="glass"] main.ui .ui-stage { min-height: 0; }
+}
+
+/* ═════════════ BENTO ═════════════ */
+body[data-skin="bento"] {
+  --sh: 23,20,15;
+  --paper: #f4efe6; --tile: #fffaf2; --ink: #17140f; --muted: #6f675b; --line: rgba(var(--sh),0.1); --acc: #e2552c;
+  background: var(--paper); color: var(--ink); font-family: 'Manrope', system-ui, sans-serif;
+}
+body[data-skin="bento"][data-mode="dark"] {
+  --sh: 243,237,227;
+  --paper: #11100e; --tile: #1b1916; --ink: #f3ede3; --muted: #a39b8e; --acc: #ff6a3d; color-scheme: dark;
+}
+body[data-skin="bento"]::before, body[data-skin="bento"] .motes { display: none; }
+/* усе поза головною плиткою — «чорнилом» */
+body[data-skin="bento"] :is(.topbar, .ui-side, .ui-foot, .overlay-card, #lang-drop, #toast) {
+  --cream: var(--ink); --cream-soft: rgba(var(--sh),0.86); --cream-faint: rgba(var(--sh),0.6);
+  --cream-dim: rgba(var(--sh),0.45); --cream-line: rgba(var(--sh),0.12); --cream-glass: rgba(var(--sh),0.04);
+  --amber: var(--acc); --amber-glow: var(--acc);
+  color: var(--ink);
+}
+body[data-skin="bento"] .ui-brand em { color: var(--acc); font-family: 'Fraunces', Georgia, serif; font-weight: 300; }
+body[data-skin="bento"] .ui-brand { font-family: 'Fraunces', Georgia, serif; font-weight: 400; }
+body[data-skin="bento"] main.ui .icon-btn { background: var(--tile); border: 1px solid var(--line); color: var(--ink); }
+body[data-skin="bento"] main.ui .icon-btn:hover { border-color: rgba(var(--sh),0.35); }
+body[data-skin="bento"] main.ui .ui-stage {
+  color: #fff; --cream: #fff; --cream-soft: rgba(255,255,255,.88); --cream-faint: rgba(255,255,255,.72); --cream-dim: rgba(255,255,255,.5); --cream-line: rgba(255,255,255,.3);
+  background:
+    radial-gradient(circle at 18% 22%, var(--a), transparent 55%),
+    radial-gradient(circle at 82% 28%, var(--b), transparent 55%),
+    radial-gradient(circle at 50% 105%, var(--c), transparent 60%), var(--bg);
+  border-radius: 26px;
+}
+body[data-skin="bento"] main.ui .station-display h1 em { color: #fff; }
+body[data-skin="bento"] main.ui .ui-round { background: rgba(255,255,255,0.12); border-color: rgba(255,255,255,0.35); color: #fff; }
+body[data-skin="bento"] main.ui .play-btn { background: #fff; color: #111; }
+body[data-skin="bento"] main.ui .sleep-bar { background: rgba(0,0,0,0.16); border: 1px solid rgba(255,255,255,0.25); }
+body[data-skin="bento"] main.ui :is(.stations, .pro-teaser, .ui-foot) { background: var(--tile); border: 1px solid var(--line); border-radius: 26px; box-shadow: none; }
+body[data-skin="bento"] main.ui .ui-foot { padding: 14px 22px; }
+body[data-skin="bento"] main.ui .pro-teaser { padding: 22px; }
+body[data-skin="bento"] main.ui .pro-teaser .pro-glow { display: none; }
+body[data-skin="bento"] main.ui .pill-btn-primary { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+body[data-skin="bento"] main.ui .station[data-active="true"] { background: var(--ink); box-shadow: none; --cream: var(--paper); --cream-faint: rgba(var(--sh),.6); }
+body[data-skin="bento"][data-mode="light"] main.ui .station[data-active="true"] { --cream-faint: rgba(244,239,230,.65); }
+body[data-skin="bento"][data-mode="dark"] main.ui .station[data-active="true"] { --cream-faint: rgba(17,16,14,.65); }
+body[data-skin="bento"] main.ui .station[data-active="true"] .station-pick { color: var(--paper); }
+body[data-skin="bento"] main.ui .panel, body[data-skin="bento"] main.ui :is(input[type="search"], input[type="text"], input[type="url"]) { background: rgba(var(--sh),0.04); color: var(--ink); border-color: var(--line); }
+@media (min-width: 861px) {
+  body[data-skin="bento"] main.ui { grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-rows: auto auto auto auto; align-items: start; }
+  body[data-skin="bento"] main.ui .ui-side { display: contents; }
+  body[data-skin="bento"] main.ui .ui-stage { grid-column: 1 / 9; grid-row: 2; min-height: 520px; }
+  body[data-skin="bento"] main.ui .pro-teaser { grid-column: 9 / 13; grid-row: 2; align-self: stretch; }
+  body[data-skin="bento"] main.ui .stations { grid-column: 1 / -1; grid-row: 3; }
+  body[data-skin="bento"] main.ui .ui-foot { grid-row: 4; }
+  body[data-skin="bento"] main.ui .station-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 8px; }
+  body[data-skin="bento"] main.ui .station { border: 1px solid var(--line); border-radius: 16px; }
+}
+
+/* ═════════════ вікна, мова, тост ═════════════ */
+body[data-skin] .overlay-card { border-radius: 28px; padding: 26px; max-width: none; width: min(520px, 100%); }
+body[data-skin] .overlay-card h2 { font-family: 'Instrument Serif', 'Fraunces', serif; font-weight: 400; font-size: 40px; line-height: 1; }
+body[data-skin="glass"] .overlay-card { background: linear-gradient(160deg, rgba(255,255,255,0.14), rgba(255,255,255,0.05)), rgba(18,16,30,0.80); backdrop-filter: blur(36px) saturate(170%); -webkit-backdrop-filter: blur(36px) saturate(170%); border-color: rgba(255,255,255,0.2); }
+body[data-skin="bento"] .overlay { background: rgba(0,0,0,0.45); }
+body[data-skin="bento"] .overlay-card { background: var(--tile); border: 1px solid var(--line); box-shadow: 0 40px 120px rgba(0,0,0,0.3); backdrop-filter: none; -webkit-backdrop-filter: none; }
+body[data-skin="bento"] .overlay-card h2 { font-family: 'Fraunces', serif; font-weight: 300; }
+body[data-skin="bento"] .overlay-card h2 em { color: var(--acc); }
+body[data-skin="bento"] #lang-drop { background: var(--tile); border: 1px solid var(--line); box-shadow: 0 20px 60px rgba(0,0,0,0.18); }
+body[data-skin="bento"] #toast { background: var(--ink); color: var(--paper); }
+/* теми — сітка свотчів у палітрі оболонок */
+body[data-skin] #theme-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 8px; }
+body[data-skin] #theme-list .theme-row { flex-direction: column; align-items: stretch; gap: 8px; padding: 10px; border-radius: 16px; border: 1px solid var(--cream-line, rgba(255,255,255,.16)); position: relative; }
+body[data-skin] #theme-list .theme-orb { width: 100%; height: 46px; border-radius: 11px; box-shadow: none; }
+body[data-skin] #theme-list .theme-row[style*="--ta"] .theme-orb { background: radial-gradient(circle at 25% 30%, var(--ta), transparent 60%), radial-gradient(circle at 80% 70%, var(--tc), transparent 60%), var(--tb) !important; }
+body[data-skin] #theme-list .theme-name { font: 600 13px/1.2 'Inter Tight', Manrope, sans-serif; font-style: normal; letter-spacing: 0; }
+body[data-skin] #theme-list .theme-sub { display: none; }
+body[data-skin] #theme-list .theme-check { position: absolute; top: 14px; right: 14px; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font-size: 11px; background: #fff; color: #111; }
+body[data-skin="glass"] #theme-list .theme-row[data-active="true"] { outline: 2px solid #fff; outline-offset: 1px; }
+body[data-skin="bento"] #theme-list .theme-row[data-active="true"] { outline: 2px solid var(--acc); outline-offset: 1px; background: none; }
+body[data-skin="bento"] #theme-list .theme-check { background: var(--acc); color: #fff; }
+body[data-skin] .auto-row { border-radius: 16px; }
+
+/* заголовок — до двох рядків без «…» посеред назви; назви станцій — як у повній версії */
+main.ui .station-display h1 { white-space: normal; overflow: visible; text-overflow: clip; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; padding-bottom: .06em; }
+main.ui .station-name { font: 600 14.5px/1.25 'Inter Tight', Manrope, sans-serif; font-style: normal; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+main.ui .station-meta { font: 500 12px 'Inter Tight', Manrope, sans-serif; letter-spacing: 0; }
+main.ui .station-name-row { min-width: 0; gap: 8px; }
+main.ui #filter { border-radius: 14px; }
+body[data-skin="bento"] main.ui .station[data-active="true"] .station-name { color: var(--acc); }
+body[data-skin="glass"] main.ui .station[data-active="true"] .station-name { color: #fff; }
+
+/* Bento: базові «темні скла» (rgba(0,0,0,…)) на папері виглядали сірими плямами → відтінки чорнилом */
+body[data-skin="bento"] :is(.act-tray, #filter, .panel, .panel input[type="search"], .panel input[type="text"], .panel input[type="url"], .shortcut-list kbd, .tip-block code, .auto-row .auto-toggle) { background: rgba(var(--sh),0.05); }
+body[data-skin="bento"] .auto-row input:checked ~ .auto-toggle { background: var(--acc); border-color: var(--acc); }
+body[data-skin="bento"] #filter { color: var(--ink); }
+body[data-skin="bento"] main.ui .pill-btn:not(.pill-btn-primary):hover { background: rgba(var(--sh),0.06); color: var(--ink); border-color: rgba(var(--sh),0.35); }
 </style>
 </head>
 <body data-state="idle">
+<script>try{document.body.dataset.skin=localStorage.getItem('lounge:skin')==='bento'?'bento':'glass';var m=localStorage.getItem('lounge:bentoMode');document.body.dataset.mode=(m==='dark'||m==='light')?m:(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch(e){document.body.dataset.skin='glass';document.body.dataset.mode='light'}</script>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-sparkles" viewBox="0 0 24 24"><path d="M12 3l1.8 4.9L18.7 9.7 13.8 11.5 12 16.4 10.2 11.5 5.3 9.7l4.9-1.8z"/><path d="M19 15l.7 1.8 1.8.7-1.8.7L19 20l-.7-1.8-1.8-.7 1.8-.7z"/><path d="M5 16l.5 1.2 1.2.5-1.2.5L5 19.4l-.5-1.2-1.2-.5 1.2-.5z"/></symbol>
+    <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></symbol>
+    <symbol id="i-layout" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4L6 18M18 6l1.4-1.4"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"/></symbol>
+    <symbol id="i-prev" viewBox="0 0 24 24"><path d="M18 19.5V4.5L8 12z" fill="currentColor"/><path d="M5.5 4.5v15"/></symbol>
+    <symbol id="i-next" viewBox="0 0 24 24"><path d="M6 4.5v15L16 12z" fill="currentColor"/><path d="M18.5 4.5v15"/></symbol>
+    <symbol id="i-focus" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6L6 18"/><path d="M6 6l12 12"/></symbol>
+    <symbol id="i-export" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></symbol>
+    <symbol id="i-import" viewBox="0 0 24 24"><path d="M12 15V3"/><path d="M7 8l5-5 5 5"/><path d="M5 21h14"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7.5"/><path d="M21 21l-4.3-4.3"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14"/><path d="M5 12h14"/></symbol>
+    <symbol id="i-glass" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="4"/><path d="M15 4v16"/></symbol>
+  </defs>
+</svg>
+<div class="blobs" aria-hidden="true"><i class="b1"></i><i class="b2"></i><i class="b3"></i></div>
 
 <div class="bg-layer" id="bg-a" aria-hidden="true"></div>
 <div class="bg-layer" id="bg-b" aria-hidden="true"></div>
 
 <div class="motes" id="motes" aria-hidden="true"></div>
 
-<main>
-  <div class="topbar">
-    <div class="topbar-left">
-      <button id="theme-btn" class="icon-btn" type="button" aria-label="Theme"><span class="theme-icon"></span></button>
+<main class="ui">
+  <header class="topbar">
+    <span class="ui-brand">Lounge <em>radio</em></span>
+    <div class="topbar-right">
+      <button id="theme-btn" class="icon-btn" type="button" aria-label="Theme"><svg class="ic"><use href="#i-sparkles"/></svg></button>
       <div class="lang-wrap" id="lang-wrap">
         <button id="lang-btn" class="icon-btn" type="button" aria-label="Language"><svg viewBox="0 0 24 16" aria-hidden="true"><rect width="24" height="16" fill="#ffd500"/><rect width="24" height="8" fill="#005bbb"/></svg></button>
         <div id="lang-drop" hidden></div>
       </div>
+      <button id="help" class="icon-btn" type="button" aria-label="Shortcuts"><svg class="ic"><use href="#i-help"/></svg></button>
+      <button id="mode-btn" class="icon-btn ui-mode-btn" type="button" aria-label="Light / dark"><svg class="ic ic-sun"><use href="#i-sun"/></svg><svg class="ic ic-moon"><use href="#i-moon"/></svg></button>
+      <button id="skin-btn" class="icon-btn ui-skin-btn" type="button" aria-label="Design: Glass / Bento"><svg class="ic"><use href="#i-layout"/></svg><span class="ui-skin-name">Bento</span></button>
     </div>
-    <span class="brand-center">Lounge ✺ Always On</span>
-    <div class="topbar-right">
-      <button id="help" class="icon-btn" type="button" aria-label="Shortcuts">?</button>
-    </div>
-  </div>
+  </header>
 
+  <!-- сцена: Glass — скляна картка, Bento — головна плитка з плямами кольорів теми -->
+  <section class="ui-stage">
   <div class="turntable" id="turntable" role="button" aria-label="Грати / Пауза" tabindex="0">
     <div class="halo" aria-hidden="true"></div>
     <div class="sonar" aria-hidden="true"></div>
@@ -1195,30 +1407,7 @@ body.in-focus main { visibility: hidden; }
     <div class="hole"></div>
     <div class="sheen"></div>
 
-    <svg class="arm" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-      <defs>
-        <linearGradient id="armG" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stop-color="#9c8497" />
-          <stop offset="0.55" stop-color="#5d4258" />
-          <stop offset="1" stop-color="#2a1a28" />
-        </linearGradient>
-        <radialGradient id="pivotG" cx="0.4" cy="0.35">
-          <stop offset="0" stop-color="#6a4f64" />
-          <stop offset="1" stop-color="#1a1018" />
-        </radialGradient>
-      </defs>
-      <line x1="170" y1="22" x2="190" y2="2" stroke="#3a2832" stroke-width="6" stroke-linecap="round"/>
-      <circle cx="190" cy="2" r="9" fill="#1a1018"/>
-      <line x1="170" y1="22" x2="98" y2="98" stroke="url(#armG)" stroke-width="4.5" stroke-linecap="round"/>
-      <g transform="translate(98 98) rotate(45)">
-        <rect x="-9" y="-3" width="18" height="14" rx="2" fill="#1a1018"/>
-        <rect x="-7" y="-1" width="14" height="3" fill="#3a2832"/>
-      </g>
-      <circle cx="170" cy="22" r="13" fill="url(#pivotG)" stroke="#0a060a" stroke-width="1.5"/>
-      <circle cx="170" cy="22" r="5" fill="#3a2832"/>
-    </svg>
   </div>
-
   <div class="now-strip">
     <span class="live-dot" aria-hidden="true"></span>
     <span id="live-label">off air</span>
@@ -1231,10 +1420,13 @@ body.in-focus main { visibility: hidden; }
   </div>
 
   <div class="controls">
+    <button id="ui-prev" class="icon-btn ui-round" type="button" aria-label="Prev"><svg class="ic"><use href="#i-prev"/></svg></button>
     <button id="play" class="play-btn" data-playing="false" aria-label="Грати / Пауза">
       <svg class="icn-play"  viewBox="0 0 24 24" fill="currentColor"><path d="M7 5v14l12-7z"/></svg>
       <svg class="icn-pause" viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>
     </button>
+    <button id="ui-next" class="icon-btn ui-round" type="button" aria-label="Next"><svg class="ic"><use href="#i-next"/></svg></button>
+    <button id="ui-focus" class="icon-btn ui-round" type="button" aria-label="Focus"><svg class="ic"><use href="#i-focus"/></svg></button>
     <div class="vol">
       <button id="mute" class="vol-btn" type="button" aria-label="Беззвучно">
         <svg id="vol-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M3 10v4h4l5 5V5L7 10H3zm13.5 2A4.5 4.5 0 0014 8.05v7.9a4.5 4.5 0 002.5-3.95z"/></svg>
@@ -1242,7 +1434,6 @@ body.in-focus main { visibility: hidden; }
       <input id="vol" type="range" min="0" max="100" value="70" aria-label="Гучність" />
     </div>
   </div>
-
   <div class="sleep-bar" id="sleep-bar">
     <span class="sleep-key">Sleep</span>
     <div class="sleep-options" id="sleep-options">
@@ -1253,17 +1444,20 @@ body.in-focus main { visibility: hidden; }
       <button data-min="120">2h</button>
     </div>
     <span class="sleep-countdown" id="sleep-countdown">—</span>
-    <button class="sleep-cancel" id="sleep-cancel" type="button" aria-label="Скасувати таймер">✕</button>
+    <button class="sleep-cancel" id="sleep-cancel" type="button" aria-label="Скасувати таймер"><svg class="ic"><use href="#i-x"/></svg></button>
   </div>
+  </section>
 
+  <!-- бічна панель: Glass — скляна колонка; Bento — display:contents → окремі плитки -->
+  <aside class="ui-side">
   <section class="stations">
     <div class="stations-head">
       <h3 id="stations-label-el" data-i18n="stations">Станції</h3>
       <div class="stations-actions">
         <div class="act-tray">
           <div class="io-wrap">
-            <button id="export-btn" class="icon-label-btn" type="button" title="Експорт станцій (↓)">↓</button>
-            <label class="icon-label-btn" title="Імпорт станцій (↑)">↑
+            <button id="export-btn" class="icon-label-btn" type="button" title="Експорт станцій (↓)"><svg class="ic"><use href="#i-export"/></svg></button>
+            <label class="icon-label-btn" title="Імпорт станцій (↑)"><svg class="ic"><use href="#i-import"/></svg>
               <input id="import-file" type="file" accept=".json" hidden>
             </label>
           </div>
@@ -1290,7 +1484,7 @@ body.in-focus main { visibility: hidden; }
     <div id="add-panel" class="panel" hidden>
       <div class="panel-head">
         <input id="search-input" type="search" placeholder="Шукати станції за назвою…" autocomplete="off" />
-        <button id="close-panel" class="panel-close" type="button" aria-label="Закрити">×</button>
+        <button id="close-panel" class="panel-close" type="button" aria-label="Закрити"><svg class="ic"><use href="#i-x"/></svg></button>
       </div>
       <div id="search-state" class="search-state">Почніть друкувати, щоб шукати</div>
       <div id="search-results" class="search-results"></div>
@@ -1318,12 +1512,15 @@ body.in-focus main { visibility: hidden; }
     <span class="pro-cta" id="pro-cta">Open the full version →</span>
     <span class="pro-note" id="pro-note"></span>
   </a>
+  </aside>
 
+  <div class="ui-foot">
   <p class="meta">
     ↻ <span id="attempts">0</span> <span id="reconnects-label">reconnects</span> · <kbd>?</kbd>
   </p>
   <div class="install-bar">
     <button id="install-btn" class="pill-btn" type="button" hidden>↗ Встановити як додаток</button>
+  </div>
   </div>
 </main>
 
@@ -1428,17 +1625,17 @@ const I18N = {
     kbPlay:'Грати / Пауза', kbPrevNext:'Попередня / Наступна',
     kbVol:'Гучніше / Тихіше', kbMute:'Беззвучно',
     kbSearch:'Пошук станції', kbFocus:'Фокус-режим',
-    kbTheme:'Наступна тема', kbHelp:'Цей екран',
+    kbTheme:'Наступна тема', kbHelp:'Цей екран', kbSkin:'Змінити дизайн: Glass / Bento', skMode:'Світла / темна',
     tips:'Поради',
     tipsText:'Відкривайте локально — станції зберігаються. ↓ ↑ — експорт/імпорт. Тягніть рядки для зміни порядку. На HTTPS — встановіть як додаток.',
     atmosphere:'Атмосфера', autoTime:'Авто за часом доби',
     themeChanges:'тема змінюється з часом',
     nowIs:(n,s)=>`зараз: ${n.toLowerCase()} · ${s}`,
     installApp:'↗ Встановити як додаток', language:'Мова', deleteStation:'Видалити',
-    proKicker:'LOUNGE · ПОВНА ВЕРСІЯ', proTitle:'Повна версія — безкоштовно', proLede:'Усе з Free — плюс профілі, теми та більше контролю над атмосферою.',
-    proF1:'3 профілі — Робота · Вечір · Вихідні', proF2:'Багато ексклюзивних тем', proF3:'Обране ★ та фільтр',
+    proKicker:'LOUNGE · ПОВНА ВЕРСІЯ', proTitle:'Повна версія — безкоштовно', proLede:'Усе з Free — плюс пори року, ще більше тем і живих ефектів атмосфери.',
+    proF1:'Пори року — сніг, цвіт, листя', proF2:'Багато ексклюзивних тем', proF3:'Обране ★ та фільтр',
     proF4:'Історія прослуханого', proF5:'Будильник на станцію', proF6:'Обкладинки станцій', proF7:'Кросфейд між станціями',
-    proF8:'Набори настрою одним дотиком', proF9:'Живі ефекти атмосфери (еквалайзер, промені світла, паралакс…)', proF10:'Куровані добірки + групи станцій', proF11:'🗓 Розклад станцій за часом доби', proF12:'☁ Хмарна синхронізація між пристроями',
+    proF8:'Набори настрою одним дотиком', proF9:'Живі ефекти атмосфери (еквалайзер, промені світла, паралакс…)', proF10:'Куровані добірки + групи станцій', proF11:'★ Станція дня — щодня нова', proF12:'☁ Хмарна синхронізація між пристроями',
     proCta:'Відкрити повну версію →', proNote:'Усі функції · без реєстрації та оплати',
   },
   en:{ flag:'🇬🇧', name:'English', sleepKey:'Sleep', sleepOff:'off', sleepMin:'m', sleepHour:'h', sleepCancel:'Cancel timer',
@@ -1468,17 +1665,17 @@ const I18N = {
     kbPlay:'Play / Pause', kbPrevNext:'Previous / Next',
     kbVol:'Volume up / down', kbMute:'Mute',
     kbSearch:'Search station', kbFocus:'Focus mode',
-    kbTheme:'Next theme', kbHelp:'This screen',
+    kbTheme:'Next theme', kbHelp:'This screen', kbSkin:'Switch design: Glass / Bento', skMode:'Light / dark',
     tips:'Tips',
     tipsText:'Open locally — stations saved between sessions. ↓ ↑ — export/import. Drag to reorder. On HTTPS, install as app.',
     atmosphere:'Atmosphere', autoTime:'Auto by time of day',
     themeChanges:'theme changes with time',
     nowIs:(n,s)=>`now: ${n.toLowerCase()} · ${s}`,
     installApp:'↗ Install as app', language:'Language', deleteStation:'Delete',
-    proKicker:'LOUNGE · FULL VERSION', proTitle:'The full version — free', proLede:'Everything in Free — plus profiles, themes and more atmosphere control.',
-    proF1:'3 profiles — Work · Evening · Weekend', proF2:'Many exclusive themes', proF3:'Favorites ★ and filter',
+    proKicker:'LOUNGE · FULL VERSION', proTitle:'The full version — free', proLede:'Everything in Free — plus the four seasons, more themes and living atmosphere effects.',
+    proF1:'Four seasons — snow, blossom, falling leaves', proF2:'Many exclusive themes', proF3:'Favorites ★ and filter',
     proF4:'Listening history', proF5:'Wake-up alarm', proF6:'Station artwork', proF7:'Crossfade between stations',
-    proF8:'One-tap mood presets', proF9:'Living atmosphere effects (equalizer, light rays, parallax…)', proF10:'Curated collections + station groups', proF11:'🗓 Daily station schedule', proF12:'☁ Cloud sync across devices',
+    proF8:'One-tap mood presets', proF9:'Living atmosphere effects (equalizer, light rays, parallax…)', proF10:'Curated collections + station groups', proF11:'★ Station of the day — a new one daily', proF12:'☁ Cloud sync across devices',
     proCta:'Open the full version →', proNote:'Every feature · no account, no payment',
   },
   de:{ flag:'🇩🇪', name:'Deutsch', sleepKey:'Schlaf', sleepOff:'aus', sleepMin:'m', sleepHour:'h', sleepCancel:'Timer abbrechen',
@@ -1508,17 +1705,17 @@ const I18N = {
     kbPlay:'Abspielen / Pause', kbPrevNext:'Vorheriger / Nächster',
     kbVol:'Lauter / Leiser', kbMute:'Stumm',
     kbSearch:'Sender suchen', kbFocus:'Fokus-Modus',
-    kbTheme:'Nächstes Theme', kbHelp:'Dieser Bildschirm',
+    kbTheme:'Nächstes Theme', kbHelp:'Dieser Bildschirm', kbSkin:'Design wechseln: Glass / Bento', skMode:'Hell / dunkel',
     tips:'Tipps',
     tipsText:'Lokal öffnen — Sender gespeichert. ↓ ↑ — Export/Import. Ziehen zum Sortieren. Auf HTTPS als App.',
     atmosphere:'Atmosphäre', autoTime:'Auto nach Uhrzeit',
     themeChanges:'Theme wechselt mit der Zeit',
     nowIs:(n,s)=>`aktuell: ${n.toLowerCase()} · ${s}`,
     installApp:'↗ Als App installieren', language:'Sprache', deleteStation:'Löschen',
-    proKicker:'LOUNGE · VOLLVERSION', proTitle:'Die Vollversion — kostenlos', proLede:'Alles aus Free — plus Profile, Themes und mehr Atmosphäre-Kontrolle.',
-    proF1:'3 Profile — Arbeit · Abend · Wochenende', proF2:'Viele exklusive Themes', proF3:'Favoriten ★ und Filter',
+    proKicker:'LOUNGE · VOLLVERSION', proTitle:'Die Vollversion — kostenlos', proLede:'Alles aus Free — plus Jahreszeiten, mehr Themes und lebendige Atmosphäre-Effekte.',
+    proF1:'Jahreszeiten — Schnee, Blüten, Laub', proF2:'Viele exklusive Themes', proF3:'Favoriten ★ und Filter',
     proF4:'Wiedergabeverlauf', proF5:'Wecker', proF6:'Sender-Artwork', proF7:'Crossfade zwischen Sendern',
-    proF8:'Stimmungs-Presets mit einem Tipp', proF9:'Lebendige Atmosphäre-Effekte (Equalizer, Lichtstrahlen, Parallax…)', proF10:'Kuratierte Sammlungen + Sendergruppen', proF11:'🗓 Täglicher Sender-Zeitplan', proF12:'☁ Cloud-Synchronisation zwischen Geräten',
+    proF8:'Stimmungs-Presets mit einem Tipp', proF9:'Lebendige Atmosphäre-Effekte (Equalizer, Lichtstrahlen, Parallax…)', proF10:'Kuratierte Sammlungen + Sendergruppen', proF11:'★ Sender des Tages — täglich neu', proF12:'☁ Cloud-Synchronisation zwischen Geräten',
     proCta:'Vollversion öffnen →', proNote:'Alle Funktionen · ohne Konto, ohne Zahlung',
   },
   fr:{ flag:'🇫🇷', name:'Français', sleepKey:'Veille', sleepOff:'non', sleepMin:'m', sleepHour:'h', sleepCancel:'Annuler le minuteur',
@@ -1548,17 +1745,17 @@ const I18N = {
     kbPlay:'Lecture / Pause', kbPrevNext:'Précédent / Suivant',
     kbVol:'Volume + / -', kbMute:'Muet',
     kbSearch:'Chercher une station', kbFocus:'Mode focus',
-    kbTheme:'Thème suivant', kbHelp:'Cet écran',
+    kbTheme:'Thème suivant', kbHelp:'Cet écran', kbSkin:'Changer de design : Glass / Bento', skMode:'Clair / sombre',
     tips:'Conseils',
     tipsText:"Ouvrez localement — stations sauvegardées. ↓ ↑ — export/import. Glissez pour réordonner. Sur HTTPS, installez comme app.",
     atmosphere:'Atmosphère', autoTime:"Auto selon l'heure",
     themeChanges:'le thème change avec le temps',
     nowIs:(n,s)=>`maintenant: ${n.toLowerCase()} · ${s}`,
     installApp:'↗ Installer comme app', language:'Langue', deleteStation:'Supprimer',
-    proKicker:'LOUNGE · VERSION COMPLÈTE', proTitle:'La version complète — gratuite', proLede:'Tout dans Free — plus profils, thèmes et contrôle de l\'ambiance.',
-    proF1:'3 profils — Travail · Soir · Week-end', proF2:'De nombreux thèmes exclusifs', proF3:'Favoris ★ et filtre',
+    proKicker:'LOUNGE · VERSION COMPLÈTE', proTitle:'La version complète — gratuite', proLede:'Tout de Free — plus les saisons, davantage de thèmes et des effets d’ambiance vivants.',
+    proF1:'Saisons — neige, fleurs, feuilles', proF2:'De nombreux thèmes exclusifs', proF3:'Favoris ★ et filtre',
     proF4:'Historique d\'écoute', proF5:'Réveil', proF6:'Pochettes de stations', proF7:'Fondu entre stations',
-    proF8:'Ambiances en un toucher', proF9:'Des effets d\'ambiance (égaliseur, rayons, parallax…)', proF10:'Collections choisies + groupes de stations', proF11:'🗓 Programmation quotidienne des stations', proF12:'☁ Synchronisation cloud entre appareils',
+    proF8:'Ambiances en un toucher', proF9:'Des effets d\'ambiance (égaliseur, rayons, parallax…)', proF10:'Collections choisies + groupes de stations', proF11:'★ Station du jour — chaque jour une nouvelle', proF12:'☁ Synchronisation cloud entre appareils',
     proCta:'Ouvrir la version complète →', proNote:'Toutes les fonctions · sans compte ni paiement',
   },
   es:{ flag:'🇪🇸', name:'Español', sleepKey:'Dormir', sleepOff:'no', sleepMin:'m', sleepHour:'h', sleepCancel:'Cancelar temporizador',
@@ -1588,17 +1785,17 @@ const I18N = {
     kbPlay:'Reproducir / Pausa', kbPrevNext:'Anterior / Siguiente',
     kbVol:'Volumen + / -', kbMute:'Silencio',
     kbSearch:'Buscar emisora', kbFocus:'Modo enfoque',
-    kbTheme:'Siguiente tema', kbHelp:'Esta pantalla',
+    kbTheme:'Siguiente tema', kbHelp:'Esta pantalla', kbSkin:'Cambiar diseño: Glass / Bento', skMode:'Claro / oscuro',
     tips:'Consejos',
     tipsText:'Abre localmente — emisoras guardadas. ↓ ↑ — exportar/importar. Arrastra para reordenar. En HTTPS, instala como app.',
     atmosphere:'Atmósfera', autoTime:'Auto por hora del día',
     themeChanges:'el tema cambia con el tiempo',
     nowIs:(n,s)=>`ahora: ${n.toLowerCase()} · ${s}`,
     installApp:'↗ Instalar como app', language:'Idioma', deleteStation:'Eliminar',
-    proKicker:'LOUNGE · VERSIÓN COMPLETA', proTitle:'La versión completa — gratis', proLede:'Todo lo de Free — más perfiles, temas y control de ambiente.',
-    proF1:'3 perfiles — Trabajo · Tarde · Fin de semana', proF2:'Muchos temas exclusivos', proF3:'Favoritos ★ y filtro',
+    proKicker:'LOUNGE · VERSIÓN COMPLETA', proTitle:'La versión completa — gratis', proLede:'Todo lo de Free — más las estaciones, más temas y efectos de ambiente vivos.',
+    proF1:'Estaciones — nieve, flores, hojas', proF2:'Muchos temas exclusivos', proF3:'Favoritos ★ y filtro',
     proF4:'Historial de escucha', proF5:'Alarma', proF6:'Carátulas de emisoras', proF7:'Fundido entre emisoras',
-    proF8:'Ambientes con un toque', proF9:'Efectos de ambiente vivos (ecualizador, rayos de luz, parallax…)', proF10:'Colecciones seleccionadas + grupos de emisoras', proF11:'🗓 Horario diario de estaciones', proF12:'☁ Sincronización en la nube entre dispositivos',
+    proF8:'Ambientes con un toque', proF9:'Efectos de ambiente vivos (ecualizador, rayos de luz, parallax…)', proF10:'Colecciones seleccionadas + grupos de emisoras', proF11:'★ Emisora del día — una nueva cada día', proF12:'☁ Sincronización en la nube entre dispositivos',
     proCta:'Abrir la versión completa →', proNote:'Todas las funciones · sin cuenta ni pago',
   },
   pl:{ flag:'🇵🇱', name:'Polski', sleepKey:'Sen', sleepOff:'wył', sleepMin:'m', sleepHour:'h', sleepCancel:'Anuluj minutnik',
@@ -1628,17 +1825,17 @@ const I18N = {
     kbPlay:'Odtwarzaj / Pauza', kbPrevNext:'Poprzedni / Następny',
     kbVol:'Głośniej / Ciszej', kbMute:'Wycisz',
     kbSearch:'Szukaj stacji', kbFocus:'Tryb skupienia',
-    kbTheme:'Następny motyw', kbHelp:'Ten ekran',
+    kbTheme:'Następny motyw', kbHelp:'Ten ekran', kbSkin:'Zmień wygląd: Glass / Bento', skMode:'Jasny / ciemny',
     tips:'Wskazówki',
     tipsText:'Otwieraj lokalnie — stacje zapisane. ↓ ↑ — eksport/import. Przeciągnij aby zmienić kolejność. Na HTTPS zainstaluj jako app.',
     atmosphere:'Atmosfera', autoTime:'Auto według pory dnia',
     themeChanges:'motyw zmienia się z czasem',
     nowIs:(n,s)=>`teraz: ${n.toLowerCase()} · ${s}`,
     installApp:'↗ Zainstaluj jako app', language:'Język', deleteStation:'Usuń',
-    proKicker:'LOUNGE · PEŁNA WERSJA', proTitle:'Pełna wersja — za darmo', proLede:'Wszystko z Free — plus profile, motywy i kontrola atmosfery.',
-    proF1:'3 profile — Praca · Wieczór · Weekend', proF2:'Wiele ekskluzywnych motywów', proF3:'Ulubione ★ i filtr',
+    proKicker:'LOUNGE · PEŁNA WERSJA', proTitle:'Pełna wersja — za darmo', proLede:'Wszystko z Free — plus pory roku, więcej motywów i żywe efekty atmosfery.',
+    proF1:'Pory roku — śnieg, kwiaty, liście', proF2:'Wiele ekskluzywnych motywów', proF3:'Ulubione ★ i filtr',
     proF4:'Historia odtwarzania', proF5:'Budzik', proF6:'Okładki stacji', proF7:'Przenikanie między stacjami',
-    proF8:'Nastroje jednym dotknięciem', proF9:'Żywe efekty atmosfery (korektor, promienie, paralaksa…)', proF10:'Wybrane kolekcje + grupy stacji', proF11:'🗓 Dzienny harmonogram stacji', proF12:'☁ Synchronizacja w chmurze między urządzeniami',
+    proF8:'Nastroje jednym dotknięciem', proF9:'Żywe efekty atmosfery (korektor, promienie, paralaksa…)', proF10:'Wybrane kolekcje + grupy stacji', proF11:'★ Stacja dnia — codziennie nowa', proF12:'☁ Synchronizacja w chmurze między urządzeniami',
     proCta:'Otwórz pełną wersję →', proNote:'Wszystkie funkcje · bez konta i opłat',
   },
   it:{ flag:'🇮🇹', name:'Italiano', sleepKey:'Sonno', sleepOff:'no', sleepMin:'m', sleepHour:'h', sleepCancel:'Annulla timer',
@@ -1660,17 +1857,17 @@ const I18N = {
     fileErr:'Errore nella lettura del file', focusHint:'F · Esc · clic — esci',
     shortcutsTitle:'Scorciatoie da tastiera', kbPlay:'Riproduci / Pausa', kbPrevNext:'Precedente / Successiva',
     kbVol:'Volume su / giù', kbMute:'Muto', kbSearch:'Cerca stazione', kbFocus:'Modalità Focus',
-    kbTheme:'Tema successivo', kbHelp:'Questa schermata', tips:'Consigli',
+    kbTheme:'Tema successivo', kbHelp:'Questa schermata', kbSkin:'Cambia design: Glass / Bento', skMode:'Chiaro / scuro', tips:'Consigli',
     tipsText:'Apri in locale — le stazioni restano salvate. ↓ ↑ — esporta/importa. Trascina le righe per riordinare. Su HTTPS — installa come app.',
     atmosphere:'Atmosfera', autoTime:'Auto in base all\'ora', themeChanges:'il tema cambia con l\'ora',
     nowIs:(n,s)=>`ora: ${n.toLowerCase()} · ${s}`, installApp:'↗ Installa come app', language:'Lingua',
     deleteStation:'Elimina', proKicker:'LOUNGE · VERSIONE COMPLETA', proTitle:'La versione completa — gratis',
-    proLede:'Tutto di Free — più profili, temi e maggiore controllo dell\'atmosfera.',
-    proF1:'3 profili — Lavoro · Sera · Weekend', proF2:'Molti temi esclusivi', proF3:'Preferiti ★ e filtro',
+    proLede:'Tutto di Free — più le stagioni, altri temi ed effetti d’atmosfera vivi.',
+    proF1:'Stagioni — neve, fiori, foglie', proF2:'Molti temi esclusivi', proF3:'Preferiti ★ e filtro',
     proF4:'Cronologia di ascolto', proF5:'Sveglia con stazione', proF6:'Copertine delle stazioni',
     proF7:'Crossfade tra stazioni', proF8:'Preset di atmosfera con un tocco',
     proF9:'Effetti atmosfera vivi (equalizzatore, raggi di luce, parallasse…)',
-    proF10:'Raccolte selezionate + gruppi di stazioni', proF11:'🗓 Programma giornaliero delle stazioni',
+    proF10:'Raccolte selezionate + gruppi di stazioni', proF11:'★ Stazione del giorno — ogni giorno una nuova',
     proF12:'☁ Sincronizzazione cloud tra dispositivi', proCta:'Apri la versione completa →',
     proNote:'Tutte le funzioni · senza account né pagamento',
   },
@@ -1692,17 +1889,17 @@ const I18N = {
     imported:n=>`${n} estação(ões) importada(s)`, noNew:'Nenhuma estação nova encontrada',
     fileErr:'Erro ao ler o arquivo', focusHint:'F · Esc · clique — sair', shortcutsTitle:'Atalhos de teclado',
     kbPlay:'Tocar / Pausar', kbPrevNext:'Anterior / Próxima', kbVol:'Volume + / −', kbMute:'Mudo',
-    kbSearch:'Buscar estação', kbFocus:'Modo Foco', kbTheme:'Próximo tema', kbHelp:'Esta tela', tips:'Dicas',
+    kbSearch:'Buscar estação', kbFocus:'Modo Foco', kbTheme:'Próximo tema', kbHelp:'Esta tela', kbSkin:'Mudar design: Glass / Bento', skMode:'Claro / escuro', tips:'Dicas',
     tipsText:'Abra localmente — as estações ficam salvas. ↓ ↑ — exportar/importar. Arraste as linhas para reordenar. Em HTTPS — instale como app.',
     atmosphere:'Atmosfera', autoTime:'Automático pela hora do dia', themeChanges:'o tema muda com a hora',
     nowIs:(n,s)=>`agora: ${n.toLowerCase()} · ${s}`, installApp:'↗ Instalar como app', language:'Idioma',
     deleteStation:'Excluir', proKicker:'LOUNGE · VERSÃO COMPLETA', proTitle:'A versão completa — grátis',
-    proLede:'Tudo do Free — mais perfis, temas e maior controle da atmosfera.',
-    proF1:'3 perfis — Trabalho · Noite · Fim de semana', proF2:'Muitos temas exclusivos',
+    proLede:'Tudo do Free — mais as estações do ano, mais temas e efeitos de atmosfera vivos.',
+    proF1:'Estações — neve, flores, folhas', proF2:'Muitos temas exclusivos',
     proF3:'Favoritas ★ e filtro', proF4:'Histórico de reprodução', proF5:'Despertador com estação',
     proF6:'Capas das estações', proF7:'Crossfade entre estações', proF8:'Presets de clima com um toque',
     proF9:'Efeitos de atmosfera vivos (equalizador, raios de luz, parallax…)',
-    proF10:'Coleções selecionadas + grupos de estações', proF11:'🗓 Programação diária de estações',
+    proF10:'Coleções selecionadas + grupos de estações', proF11:'★ Estação do dia — uma nova todo dia',
     proF12:'☁ Sincronização na nuvem entre dispositivos', proCta:'Abrir a versão completa →',
     proNote:'Todos os recursos · sem conta nem pagamento',
   },
@@ -1723,17 +1920,17 @@ const I18N = {
     imported:n=>`${n} istasyon içe aktarıldı`, noNew:'Yeni istasyon bulunamadı',
     fileErr:'Dosya okunurken hata', focusHint:'F · Esc · tıkla — çık', shortcutsTitle:'Klavye kısayolları',
     kbPlay:'Oynat / Duraklat', kbPrevNext:'Önceki / Sonraki', kbVol:'Ses aç / kıs', kbMute:'Sessiz',
-    kbSearch:'İstasyon ara', kbFocus:'Odak modu', kbTheme:'Sonraki tema', kbHelp:'Bu ekran', tips:'İpuçları',
+    kbSearch:'İstasyon ara', kbFocus:'Odak modu', kbTheme:'Sonraki tema', kbHelp:'Bu ekran', kbSkin:'Tasarımı değiştir: Glass / Bento', skMode:'Açık / koyu', tips:'İpuçları',
     tipsText:'Yerel olarak açın — istasyonlar kaydedilir. ↓ ↑ — dışa/içe aktarma. Sıralamak için satırları sürükleyin. HTTPS üzerinde — uygulama olarak kurun.',
     atmosphere:'Atmosfer', autoTime:'Günün saatine göre otomatik', themeChanges:'tema saate göre değişir',
     nowIs:(n,s)=>`şimdi: ${n.toLowerCase()} · ${s}`, installApp:'↗ Uygulama olarak kur', language:'Dil',
     deleteStation:'Sil', proKicker:'LOUNGE · TAM SÜRÜM', proTitle:'Tam sürüm — ücretsiz',
-    proLede:'Free\'deki her şey — artı profiller, temalar ve daha fazla atmosfer kontrolü.',
-    proF1:'3 profil — İş · Akşam · Hafta sonu', proF2:'Birçok özel tema', proF3:'Favoriler ★ ve filtre',
+    proLede:'Free’deki her şey — artı mevsimler, daha fazla tema ve canlı atmosfer efektleri.',
+    proF1:'Mevsimler — kar, çiçek, yaprak', proF2:'Birçok özel tema', proF3:'Favoriler ★ ve filtre',
     proF4:'Dinleme geçmişi', proF5:'İstasyonlu alarm', proF6:'İstasyon kapakları',
     proF7:'İstasyonlar arası crossfade', proF8:'Tek dokunuşla ruh hali ön ayarları',
     proF9:'Canlı atmosfer efektleri (ekolayzer, ışık hüzmeleri, paralaks…)',
-    proF10:'Seçkin koleksiyonlar + istasyon grupları', proF11:'🗓 Günlük istasyon programı',
+    proF10:'Seçkin koleksiyonlar + istasyon grupları', proF11:'★ Günün istasyonu — her gün yeni',
     proF12:'☁ Cihazlar arası bulut senkronizasyonu', proCta:'Tam sürümü aç →',
     proNote:'Tüm özellikler · hesap ve ödeme yok',
   },
@@ -1749,14 +1946,14 @@ const I18N = {
     exportTitle:'エクスポート', importTitle:'インポート', noExport:'エクスポートする局がありません', exported:n=>`${n}局をエクスポートしました`,
     imported:n=>`${n} 局をインポートしました`, noNew:'新しいステーションは見つかりません', fileErr:'ファイルの読み込みエラー',
     focusHint:'F · Esc · クリック — 終了', shortcutsTitle:'キーボードショートカット', kbPlay:'再生 / 一時停止', kbPrevNext:'前へ / 次へ',
-    kbVol:'音量 上 / 下', kbMute:'ミュート', kbSearch:'ステーション検索', kbFocus:'フォーカスモード', kbTheme:'次のテーマ', kbHelp:'この画面',
+    kbVol:'音量 上 / 下', kbMute:'ミュート', kbSearch:'ステーション検索', kbFocus:'フォーカスモード', kbTheme:'次のテーマ', kbHelp:'この画面', kbSkin:'デザイン切替: Glass / Bento', skMode:'ライト / ダーク',
     tips:'ヒント', tipsText:'ローカルで開いても局は保存されます。↓ ↑ — エクスポート/インポート。行をドラッグして並べ替え。HTTPSではアプリとしてインストールできます。',
     atmosphere:'アトモスフィア', autoTime:'時間帯で自動', themeChanges:'テーマは時間で変化',
     nowIs:(n,s)=>`再生中: ${n.toLowerCase()} · ${s}`, installApp:'↗ アプリとしてインストール', language:'言語',
-    deleteStation:'削除', proKicker:'LOUNGE · フル機能版', proTitle:'フル機能版 — 無料', proLede:'Freeの全機能に加え、プロファイル、テーマ、より細かなアトモスフィア調整。',
-    proF1:'3つのプロファイル — 仕事 · 夜 · 週末', proF2:'たくさんの限定テーマ', proF3:'お気に入り ★ とフィルター', proF4:'再生履歴',
+    deleteStation:'削除', proKicker:'LOUNGE · フル機能版', proTitle:'フル機能版 — 無料', proLede:'Free のすべてに加えて、四季、さらに多くのテーマと生きたアトモスフィア効果。',
+    proF1:'四季 — 雪・花びら・落ち葉', proF2:'たくさんの限定テーマ', proF3:'お気に入り ★ とフィルター', proF4:'再生履歴',
     proF5:'局で目覚めるアラーム', proF6:'局のアートワーク', proF7:'局間のクロスフェード', proF8:'ワンタップのムードプリセット',
-    proF9:'多彩なアトモスフィア効果（イコライザー、光線、パララックス…）', proF10:'厳選コレクション + 局グループ', proF11:'🗓 デイリー局スケジュール',
+    proF9:'多彩なアトモスフィア効果（イコライザー、光線、パララックス…）', proF10:'厳選コレクション + 局グループ', proF11:'★ 今日のステーション — 毎日新しく',
     proF12:'☁ デバイス間クラウド同期', proCta:'フル機能版を開く →', proNote:'全機能 · アカウント登録も支払いも不要',
   },
   zh:{ flag:'🇨🇳', name:'中文', sleepKey:'睡眠', sleepOff:'关', sleepMin:'分', sleepHour:'小时', sleepCancel:'取消定时',
@@ -1770,13 +1967,13 @@ const I18N = {
     exportTitle:'导出', importTitle:'导入', noExport:'没有可导出的电台', exported:n=>`已导出 ${n} 个电台`,
     imported:n=>`已导入 ${n} 个电台`, noNew:'未找到新电台', fileErr:'读取文件出错', focusHint:'F · Esc · 点击 — 退出',
     shortcutsTitle:'键盘快捷键', kbPlay:'播放 / 暂停', kbPrevNext:'上一个 / 下一个', kbVol:'音量 加 / 减', kbMute:'静音',
-    kbSearch:'搜索电台', kbFocus:'专注模式', kbTheme:'下一个主题', kbHelp:'此界面', tips:'提示',
+    kbSearch:'搜索电台', kbFocus:'专注模式', kbTheme:'下一个主题', kbHelp:'此界面', kbSkin:'切换设计：Glass / Bento', skMode:'浅色 / 深色', tips:'提示',
     tipsText:'本地打开也会保存电台。↓ ↑ — 导出/导入。拖动行可调整顺序。在 HTTPS 上可安装为应用。', atmosphere:'氛围', autoTime:'按时段自动',
     themeChanges:'主题随时间变化', nowIs:(n,s)=>`正在播放: ${n.toLowerCase()} · ${s}`, installApp:'↗ 安装为应用',
-    language:'语言', deleteStation:'删除', proKicker:'LOUNGE · 完整版', proTitle:'完整版 — 免费', proLede:'Free 的全部功能，外加配置文件、主题和更多氛围控制。',
-    proF1:'3 个配置 — 工作 · 夜晚 · 周末', proF2:'众多专属主题', proF3:'收藏 ★ 与筛选', proF4:'收听历史', proF5:'电台闹钟', proF6:'电台封面',
+    language:'语言', deleteStation:'删除', proKicker:'LOUNGE · 完整版', proTitle:'完整版 — 免费', proLede:'包含 Free 的全部功能 — 另有四季、更多主题和生动的氛围效果。',
+    proF1:'四季 — 雪、花、落叶', proF2:'众多专属主题', proF3:'收藏 ★ 与筛选', proF4:'收听历史', proF5:'电台闹钟', proF6:'电台封面',
     proF7:'电台间交叉淡入淡出', proF8:'一键氛围预设', proF9:'丰富的氛围效果（均衡器、光线、视差…）', proF10:'精选合集 + 电台分组',
-    proF11:'🗓 每日电台时间表', proF12:'☁ 跨设备云同步', proCta:'打开完整版 →', proNote:'全部功能 · 无需账号、无需付费',
+    proF11:'★ 每日电台 — 每天一个新的', proF12:'☁ 跨设备云同步', proCta:'打开完整版 →', proNote:'全部功能 · 无需账号、无需付费',
   },
 };
 const LANG_KEYS = ['uk','en','de','fr','es','it','pt','pl','tr','ja','zh'];
@@ -1812,6 +2009,8 @@ function setLang(code) {
   render();
 }
 function refreshI18n() {
+  { const set = (id, k) => { const el = document.getElementById(id); if (el) el.setAttribute('aria-label', t(k)); };
+    set('skin-btn', 'kbSkin'); set('mode-btn', 'skMode'); set('ui-prev', 'kbPrevNext'); set('ui-next', 'kbPrevNext'); set('ui-focus', 'kbFocus'); }
   // update all translatable static elements
   if(stationsLabelEl) stationsLabelEl.textContent = t('stations');
   if(addBtn) addBtn.textContent = t('addBtn');
@@ -1896,6 +2095,7 @@ function buildShortcutList() {
     [t('kbSearch'), ['A']],
     [t('kbFocus'), ['F']],
     [t('kbTheme'), ['T']],
+    [t('kbSkin'), ['D']],
     [t('kbHelp'), ['?']],
   ];
   shortcutListEl.innerHTML = '';
@@ -2168,7 +2368,7 @@ function renderLangDrop() {
       del.className = 'station-del';
       del.type = 'button';
       del.setAttribute('aria-label', t('deleteStation'));
-      del.textContent = '×';
+      del.innerHTML = '<svg class="ic"><use href="#i-x"/></svg>';
       del.addEventListener('click', (e) => { e.stopPropagation(); removeStation(st.id); });
       li.appendChild(del);
 
@@ -2476,6 +2676,7 @@ function renderLangDrop() {
       case 'KeyM':        e.preventDefault(); toggleMute(); break;
       case 'KeyA':        e.preventDefault(); openAddPanel(); break;
       case 'KeyF':        e.preventDefault(); toggleFocus(); break;
+      case 'KeyD':        e.preventDefault(); toggleSkin(); break;
       case 'KeyT': {
         e.preventDefault();
         // як клік по темі в списку: вимкнення автотеми ЗБЕРІГАЄМО — інакше після
@@ -2494,6 +2695,28 @@ function renderLangDrop() {
       if (!addPanel.hidden)      closeAddPanel();
     }
   });
+
+  // ───────── оболонки Glass ⇄ Bento + світлий/темний режим (з 14.12.2026) ─────────
+  // Перший кадр уже поставив data-skin / data-mode; тут — кнопки, клавіша D і підписи.
+  function applySkin(name, save) {
+    body.dataset.skin = name === 'bento' ? 'bento' : 'glass';
+    const n = document.querySelector('#skin-btn .ui-skin-name');
+    if (n) n.textContent = body.dataset.skin === 'glass' ? 'Bento' : 'Glass';   // називає ту, НА яку перемкне
+    if (save) safeStorage.setItem('lounge:skin', body.dataset.skin);
+  }
+  function withTransition(fn) {
+    if (document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.startViewTransition(fn); else fn();
+  }
+  function toggleSkin() { withTransition(() => applySkin(body.dataset.skin === 'glass' ? 'bento' : 'glass', true)); }
+  applySkin(body.dataset.skin, false);
+  document.getElementById('skin-btn')?.addEventListener('click', toggleSkin);
+  document.getElementById('mode-btn')?.addEventListener('click', () => withTransition(() => {
+    body.dataset.mode = body.dataset.mode === 'dark' ? 'light' : 'dark';
+    safeStorage.setItem('lounge:bentoMode', body.dataset.mode);
+  }));
+  document.getElementById('ui-prev')?.addEventListener('click', () => nextStation(-1));
+  document.getElementById('ui-next')?.addEventListener('click', () => nextStation(1));
+  document.getElementById('ui-focus')?.addEventListener('click', () => toggleFocus());
 
   // ───────── filter ─────────
   filterInput.addEventListener('input', () => render());
@@ -2883,6 +3106,13 @@ function renderLangDrop() {
   } catch(_) {}
 
   // ───────── themes ─────────
+  // Палітра оболонок (як у повній версії, SKIN_PAL): --a --b --c — плями, --bg — фон
+  const SKIN_PAL = {
+    neon:['#ff4fd8','#6a5cff','#29e0ff','#0b0718'], dusk:['#ffb547','#ff6a3d','#ffd98a','#160c05'],
+    jazz:['#3a6bff','#b38b4d','#1fd1c1','#05070f'], bordeaux:['#c2184a','#ff5a7a','#f5c26b','#12040a'],
+    tokyo:['#ff2e88','#00e5ff','#7b5cff','#07060f'], forest:['#ff7a2e','#3f7d4f','#ffc24b','#0d0905'],
+    aurora:['#34e0a1','#3a6bff','#b14bff','#050a14'],
+  };
   const THEMES = {
     // ── Флагманська стартова тема: неон Токіо, але приборканий — тепле бузкове небо,
     //    м'які рожево-цианові сяйва. Перше враження = «вау + спокій». (та сама, що в Pro)
@@ -3013,6 +3243,7 @@ function renderLangDrop() {
     const curStation = active();
     if (curStation?.color) body.style.setProperty('--label-clr', curStation.color);
     body.dataset.themeName = name;
+    { const pal = SKIN_PAL[name]; if (pal) ['--a','--b','--c','--bg'].forEach((v, i) => body.style.setProperty(v, pal[i])); }
 
     // theme list active state
     [...themeListEl.querySelectorAll('.theme-row')].forEach(r => {
@@ -3069,6 +3300,7 @@ function renderLangDrop() {
       btn.className = 'theme-row';
       btn.dataset.theme = key;
       btn.dataset.active = (key === currentTheme);
+      { const pal = SKIN_PAL[key]; if (pal) btn.style.cssText = `--ta:${pal[0]};--tc:${pal[2]};--tb:${pal[3]}`; }
       btn.innerHTML = `
         <span class="theme-orb" style="background:
           radial-gradient(ellipse 70% 50% at 80% 90%, ${th.glow1}, transparent 65%),
