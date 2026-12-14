@@ -1345,6 +1345,10 @@ body[data-skin="bento"] :is(.act-tray, #filter, .panel, .panel input[type="searc
 body[data-skin="bento"] .auto-row input:checked ~ .auto-toggle { background: var(--acc); border-color: var(--acc); }
 body[data-skin="bento"] #filter { color: var(--ink); }
 body[data-skin="bento"] main.ui .pill-btn:not(.pill-btn-primary):hover { background: rgba(var(--sh),0.06); color: var(--ink); border-color: rgba(var(--sh),0.35); }
+
+/* вузька колонка тізера (Glass — 380px; Bento між 861 і 1240px) — список в одну колонку */
+main.ui .pro-teaser { container-type: inline-size; }
+@container (max-width: 300px) { main.ui .pro-feats { grid-template-columns: 1fr; gap: .4rem; } }
 </style>
 </head>
 <body data-state="idle">
